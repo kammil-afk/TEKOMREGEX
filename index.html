@@ -1,0 +1,197 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .wrap { max-width: 500px; margin: 2rem auto;  border: 1px solid #7F77DD;}
+  .header { background: linear-gradient(135deg, #534AB7, #7F77DD); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 1rem 1.75rem; }
+  .header h2 { margin: 0; font-size: 18px; font-weight: 500; color: #fff; }
+  .header p { margin: 4px 0 0; font-size: 13px; color: rgba(255,255,255,0.75); }
+  .body { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 1.5rem 1.75rem; }
+  .field { margin-bottom: 1.1rem; }
+  label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 5px; }
+  .icon { width: 14px; height: 14px; opacity: 0.6; }
+  input { width: 100%; padding: 9px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; background: var(--color-background-secondary); color: var(--color-text-primary); transition: border-color 0.15s, box-shadow 0.15s; }
+  input:focus { outline: none; border-color: #7F77DD; box-shadow: 0 0 0 3px rgba(127,119,221,0.15); }
+  input.err { border-color: var(--color-border-danger); background: var(--color-background-danger); }
+  input.ok  { border-color: var(--color-border-success); }
+  .error-msg { font-size: 12px; color: var(--color-text-danger); margin-top: 4px; display: none; padding-left: 2px; }
+  .error-msg.show { display: block; }
+  .hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; padding-left: 2px; }
+  .char-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .char-wrap label { margin-bottom: 0; }
+  .char-count { font-size: 11px; color: var(--color-text-tertiary); }
+  .char-count.over { color: var(--color-text-danger); font-weight: 500; }
+  .submit-btn { width: 100%; margin-top: 1.25rem; padding: 11px; font-size: 15px; font-weight: 500; background: #534AB7; color: #fff; border: none; border-radius: var(--border-radius-md); cursor: pointer; transition: background 0.15s, transform 0.1s; }
+  .submit-btn:hover { background: #3C3489; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: var(--color-background-secondary); color: var(--color-text-tertiary); cursor: not-allowed; transform: none; border: 0.5px solid var(--color-border-tertiary); }
+  .result { display: none; margin-top: 1.25rem; background: var(--color-background-success); border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-md); padding: 1rem 1.25rem; }
+  .result.show { display: block; }
+  .result-title { font-size: 13px; font-weight: 500; color: var(--color-text-success); margin-bottom: 10px; }
+  .result-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-success); }
+  .result-row:last-child { border-bottom: none; }
+  .result-row span:first-child { color: var(--color-text-secondary); }
+  .result-row span:last-child { font-weight: 500; color: var(--color-text-primary); }
+  .reset-btn { width: 100%; margin-top: 0.6rem; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; }
+  .reset-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+</style>
+
+<div class="wrap">
+  <div class="header">
+    <h2>Pendaftaran seminar</h2>
+    <p>Isi formulir berikut untuk mendaftar</p>
+  </div>
+  <div class="body">
+
+    <div class="field">
+      <div class="char-wrap">
+        <label for="nim">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M5 5.5h6M5 10.5h4"/></svg>
+          NIM
+        </label>
+        <span class="char-count" id="nim-count">0 / 13</span>
+      </div>
+      <input type="text" id="nim" placeholder="Tepat 13 digit angka" oninput="liveCount('nim', 13, /^\d*$/)">
+      <div class="error-msg" id="nim-err"></div>
+    </div>
+
+    <div class="field">
+      <label for="nama">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 13c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5"/></svg>
+        Nama lengkap
+      </label>
+      <input type="text" id="nama" placeholder="Huruf dan spasi, minimal 3 karakter" oninput="liveNama()">
+      <div class="hint">Hanya huruf dan spasi, min. 3 karakter</div>
+      <div class="error-msg" id="nama-err"></div>
+    </div>
+
+    <div class="field">
+      <div class="char-wrap">
+        <label for="wa">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10.5c0 .3-.07.59-.2.85A2.5 2.5 0 0 1 10.5 13c-3.59 0-6.5-2.91-6.5-6.5A2.5 2.5 0 0 1 6.65 4.2c.26-.13.55-.2.85-.2.1 0 .2.01.29.03l1 3-.6.6a4.3 4.3 0 0 0 2.18 2.18l.6-.6 3 1c.02.09.03.19.03.29z"/></svg>
+          No. WhatsApp
+        </label>
+        <span class="char-count" id="wa-count">0 / 13</span>
+      </div>
+      <input type="text" id="wa" placeholder="08xxxxxxxxxx (10–13 digit)" oninput="liveCount('wa', 13, /^\d*$/)">
+      <div class="hint">Diawali 08, total 10–13 digit</div>
+      <div class="error-msg" id="wa-err"></div>
+    </div>
+
+    <button class="submit-btn" onclick="daftar()">Daftar sekarang</button>
+
+    <div class="result" id="result">
+      <div class="result-title">Pendaftaran berhasil!</div>
+      <div class="result-row"><span>NIM</span><span id="res-nim"></span></div>
+      <div class="result-row"><span>Nama</span><span id="res-nama"></span></div>
+      <div class="result-row"><span>WhatsApp</span><span id="res-wa"></span></div>
+    </div>
+    <button class="reset-btn" id="reset-btn" style="display:none" onclick="reset()">Daftar lagi</button>
+  </div>
+</div>
+
+<script>
+  const regexNIM  = /^\d{13}$/;
+  const regexNama = /^[a-zA-Z\s]{3,}$/;
+  const regexWA   = /^08\d{8,11}$/;
+
+  function setError(id, errId, msg) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(errId);
+    el.classList.add('err'); el.classList.remove('ok');
+    err.textContent = msg; err.classList.add('show');
+  }
+
+  function setOk(id, errId) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(errId);
+    el.classList.remove('err'); el.classList.add('ok');
+    err.classList.remove('show');
+  }
+
+  function clearState(id, errId) {
+    const el = document.getElementById(id);
+    el.classList.remove('err','ok');
+    document.getElementById(errId).classList.remove('show');
+  }
+
+  function liveCount(id, max, allowedPattern) {
+    const el = document.getElementById(id);
+    let val = el.value;
+    if (allowedPattern) val = val.split('').filter(c => allowedPattern.test(c)).join('');
+    if (val.length > max) val = val.slice(0, max + 5);
+    el.value = val;
+    const len = val.length;
+    const counter = document.getElementById(id + '-count');
+    counter.textContent = len + ' / ' + max;
+    counter.classList.toggle('over', len > max);
+    if (len === 0) { clearState(id, id+'-err'); return; }
+    if (id === 'nim') validateNIM(false);
+    if (id === 'wa')  validateWA(false);
+  }
+
+  function liveNama() {
+    const val = document.getElementById('nama').value;
+    if (val.length === 0) { clearState('nama','nama-err'); return; }
+    validateNama(false);
+  }
+
+  function validateNIM(submit) {
+    const val = document.getElementById('nim').value;
+    if (!val && !submit) { clearState('nim','nim-err'); return true; }
+    if (!/^\d+$/.test(val)) { setError('nim','nim-err','NIM hanya boleh berisi angka.'); return false; }
+    if (val.length < 13) { setError('nim','nim-err','NIM kurang dari 13 digit (' + val.length + ' digit dimasukkan).'); return false; }
+    if (val.length > 13) { setError('nim','nim-err','NIM melebihi 13 digit (' + val.length + ' digit dimasukkan).'); return false; }
+    setOk('nim','nim-err'); return true;
+  }
+
+  function validateNama(submit) {
+    const val = document.getElementById('nama').value.trim();
+    if (!val && !submit) { clearState('nama','nama-err'); return true; }
+    if (/[^a-zA-Z\s]/.test(val)) { setError('nama','nama-err','Nama tidak boleh mengandung angka atau simbol.'); return false; }
+    if (val.length < 3) { setError('nama','nama-err','Nama terlalu pendek, minimal 3 karakter.'); return false; }
+    setOk('nama','nama-err'); return true;
+  }
+
+  function validateWA(submit) {
+    const val = document.getElementById('wa').value;
+    if (!val && !submit) { clearState('wa','wa-err'); return true; }
+    if (!/^\d+$/.test(val)) { setError('wa','wa-err','Nomor hanya boleh berisi angka.'); return false; }
+    if (!val.startsWith('08')) { setError('wa','wa-err','Nomor harus diawali dengan 08.'); return false; }
+    if (val.length < 10) { setError('wa','wa-err','Nomor terlalu pendek (' + val.length + ' digit), minimal 10 digit.'); return false; }
+    if (val.length > 13) { setError('wa','wa-err','Nomor terlalu panjang (' + val.length + ' digit), maksimal 13 digit.'); return false; }
+    setOk('wa','wa-err'); return true;
+  }
+
+  function daftar() {
+    const okNIM  = validateNIM(true);
+    const okNama = validateNama(true);
+    const okWA   = validateWA(true);
+    if (!okNIM || !okNama || !okWA) return;
+
+    const nim  = document.getElementById('nim').value;
+    const nama = document.getElementById('nama').value.trim();
+    const wa   = document.getElementById('wa').value;
+
+    document.getElementById('res-nim').textContent  = nim;
+    document.getElementById('res-nama').textContent = nama;
+    document.getElementById('res-wa').textContent   = wa;
+    document.getElementById('result').classList.add('show');
+    document.getElementById('reset-btn').style.display = 'block';
+    ['nim','nama','wa'].forEach(id => document.getElementById(id).disabled = true);
+    document.querySelector('.submit-btn').disabled = true;
+  }
+
+  function reset() {
+    ['nim','nama','wa'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = ''; el.disabled = false;
+      el.classList.remove('err','ok');
+      document.getElementById(id+'-err').classList.remove('show');
+    });
+    document.getElementById('nim-count').textContent = '0 / 13';
+    document.getElementById('wa-count').textContent  = '0 / 13';
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('reset-btn').style.display = 'none';
+    document.querySelector('.submit-btn').disabled = false;
+  }
+</script>
